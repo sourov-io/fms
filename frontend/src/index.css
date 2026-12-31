@@ -1,0 +1,122 @@
+@import 'tailwindcss' source('.');
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Inter has no Bangla letters or taka sign. */
+@font-face {
+  font-family: Bangla;
+  src: url('@fontsource/hind-siliguri/files/hind-siliguri-bengali-400-normal.woff2') format('woff2');
+  font-weight: 100 500;
+  unicode-range: U+0964-0965, U+0980-09FF;
+}
+@font-face {
+  font-family: Bangla;
+  src: url('@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2') format('woff2');
+  font-weight: 501 900;
+  unicode-range: U+0964-0965, U+0980-09FF;
+}
+
+:root {
+  color-scheme: light;
+  --page: #f7f4ef;
+  --card: #ffffff;
+  --ink: #1e1e1e;
+  --soft: #5d5852;
+  --line: #e4ded5;
+  --field: #f6cb60;
+  --field-ink: #1e1e1e;
+  --sun-soft: #fbebc8;
+  --sun-ink: #75530a;
+  --coal: #1e1e1e;
+  --coal-line: #4a4948;
+  --coal-lift: #343332;
+  --alert: #b8481a;
+  --alert-soft: #fbe3d8;
+  --shadow: 0 5px 16px rgb(107 74 26 / 0.1);
+}
+.dark {
+  color-scheme: dark;
+  --page: #141312;
+  --card: #211f1e;
+  --ink: #f6f2eb;
+  --soft: #b9b2a8;
+  --line: #3a3734;
+  --field: #2c2514;
+  --field-ink: #f6f2eb;
+  --sun-soft: #43381b;
+  --sun-ink: #f6cb60;
+  --coal: #292725;
+  --coal-line: #514d49;
+  --coal-lift: #3a3734;
+  --alert: #f59a6c;
+  --alert-soft: #4a2a1c;
+  --shadow: 0 5px 16px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --font-sans: Inter, Bangla, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-sun: #f6cb60;
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-ink: var(--sun-ink);
+  --color-night: #1e1e1e;
+  --color-coal: var(--coal);
+  --color-coal-line: var(--coal-line);
+  --color-coal-lift: var(--coal-lift);
+  --color-coal-soft: #c4beb5;
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-ember: #f59a6c;
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--page); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 320px; }
+  button, [role='button'], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .on-coal :focus-visible, .on-coal:focus-visible { outline-color: #f6cb60; }
+  dialog { color: inherit; }
+  /* Let columns get narrower than their content, so phones never scroll sideways. */
+  .grid > * { min-width: 0; }
+}
+
+/* Windows switch on from the ground floor up. */
+@keyframes light-up { from { background-color: #3a3835; } }
+.window { animation: light-up 0.5s both; animation-delay: calc(var(--n) * 55ms + 150ms); }
+
+.nav-notch { mask: radial-gradient(circle 41px at 50% 4px, transparent 97%, #000); }
+
+/* The theme change spreads out from the button that was pressed. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-change::view-transition-new(root) { animation: reveal 0.5s ease-out; }
+@keyframes reveal { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .window, .theme-change::view-transition-new(root) { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* Slips are sized from the paper's width, so the preview matches the print. */
+.paper { container-type: inline-size; width: 100%; aspect-ratio: 210 / 297; background: #fff; color: #1e1e1e; color-scheme: light; }
+.paper-inner { font-size: 1.9cqw; height: 100%; display: grid; grid-template-rows: repeat(3, 1fr); }
+.print-root { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  #root { display: none; }
+  .print-root { display: block; }
+  .print-root .paper { width: 210mm; height: 296.5mm; aspect-ratio: auto; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

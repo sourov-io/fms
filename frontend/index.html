@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Building accounts</title>
+    <meta name="claude:search" content="A working preview of a website for a building's service charges, shown with sample data. The committee sees collections, unpaid flats, expenses and printable monthly slips; a flat owner sees their own dues and the items they pinned. Yellow and black design with light and dark themes." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F6CB60'/%3E%3Cpath d='M9 6h14v20H9z' fill='%231E1E1E'/%3E%3Cpath d='M12 9h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-3 6h4v6h-4z' fill='%23F6CB60'/%3E%3C/svg%3E" />
+    <script>
+      // Set the theme before the page draws, so it never flashes.
+      try { var t = localStorage.getItem('theme') } catch (e) {}
+      if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

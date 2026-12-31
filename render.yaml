@@ -1,0 +1,26 @@
+# Render reads this file and creates the server from it.
+services:
+  - type: web
+    name: fms-building-api
+    runtime: python
+    region: singapore
+    plan: free # change to 0.5c-512mb for a paid server that never sleeps
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi --workers 2 --timeout 60
+    buildFilter:
+      ignoredPaths:
+        - frontend/**
+        - "*.md"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      # Until an SMS company is connected, login codes go to this server's private logs.
+      - key: SMS_BACKEND
+        value: building.sms.ConsoleSMS
+      # Render asks for these three.
+      - key: DATABASE_URL
+        sync: false
+      - key: COMMITTEE_PHONE
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
