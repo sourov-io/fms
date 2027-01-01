@@ -3,6 +3,8 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 
+from .phones import normalize_phone
+
 
 class UserManager(BaseUserManager):
     def create_user(self, phone, password=None, **extra):
@@ -13,6 +15,13 @@ class UserManager(BaseUserManager):
 
     def create_superuser(self, phone, password=None, **extra):
         return self.create_user(phone, password, role=User.COMMITTEE, is_staff=True, is_superuser=True, **extra)
+
+    def get_by_natural_key(self, phone):
+        # Lets 01712345678 work on the admin login page, where numbers are not normalized.
+        try:
+            return super().get_by_natural_key(phone)
+        except self.model.DoesNotExist:
+            return super().get_by_natural_key(self.model.normalize_username(phone))
 
 
 class User(AbstractBaseUser, PermissionsMixin):
@@ -27,6 +36,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     objects = UserManager()
     USERNAME_FIELD = "phone"
+
+    @classmethod
+    def normalize_username(cls, phone):
+        return normalize_phone(phone) or phone
+
+    def save(self, *args, **kwargs):
+        # Login looks numbers up as +8801XXXXXXXXX, so they must always be stored that way.
+        self.phone = self.normalize_username(self.phone)
+        super().save(*args, **kwargs)
 
     @property
     def is_committee(self):

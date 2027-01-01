@@ -59,6 +59,15 @@ class LoginTests(Base):
         self.assertIsNone(self.get("session")[1]["user"])
         self.assertEqual(self.call("post", "auth/verify", {"phone": OWNER, "code": code})[0], 400)
 
+    def test_admin_account_can_use_both_logins(self):
+        User.objects.create_superuser("01700000003", "a-password")
+        self.assertTrue(User.objects.filter(phone="+8801700000003").exists())
+        self.assertTrue(self.client.login(username="01700000003", password="a-password"))
+        self.client.logout()
+        code = self.call("post", "auth/request-code", {"phone": "01700000003"})[1]["test_code"]
+        status, body = self.call("post", "auth/verify", {"phone": "01700000003", "code": code})
+        self.assertEqual((status, body["user"]["role"]), (200, "committee"))
+
     def test_wrong_tries_lock_the_code(self):
         code = self.call("post", "auth/request-code", {"phone": OWNER})[1]["test_code"]
         wrong = "000000" if code != "000000" else "111111"
