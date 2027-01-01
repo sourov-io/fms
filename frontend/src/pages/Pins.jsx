@@ -6,7 +6,7 @@ import { ITEMS } from '../items'
 import { useApp } from '../state'
 
 export default function Pins() {
-  const { pins, savePins } = useApp()
+  const { pins, savePins, unpin } = useApp()
   const [order, setOrder] = useState(pins.pins)
   useEffect(() => setOrder(pins.pins), [pins])
   if (!pins.available.length) return <Loading />
@@ -25,7 +25,7 @@ export default function Pins() {
           <h2 className="px-2 pt-2 pb-3 text-lg font-bold">On your home page</h2>
           {!order.length && <Empty>Nothing pinned yet. Add an item from the list.</Empty>}
           <Reorder.Group axis="y" values={order} onReorder={setOrder} className="grid gap-2">
-            {order.map((key, i) => <Pinned key={key} id={key} first={i === 0} last={i === order.length - 1} onDrop={() => savePins(order)} onMove={by => move(i, by)} onRemove={() => savePins(order.filter(k => k !== key))} />)}
+            {order.map((key, i) => <Pinned key={key} id={key} first={i === 0} last={i === order.length - 1} onDrop={() => savePins(order)} onMove={by => move(i, by)} onRemove={() => unpin(key)} />)}
           </Reorder.Group>
         </Card>
         <Coal className="p-3 sm:p-5">

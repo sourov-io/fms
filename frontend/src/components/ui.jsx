@@ -138,7 +138,7 @@ export function Dialog({ open, onClose, title, children }) {
 }
 
 export function PinButton({ itemKey, className = '' }) {
-  const { pins, savePins, say } = useApp()
+  const { pins, savePins, unpin, say } = useApp()
   if (!pins.available.includes(itemKey)) return null
   const on = pins.pins.includes(itemKey)
   return (
@@ -146,8 +146,9 @@ export function PinButton({ itemKey, className = '' }) {
       type="button"
       aria-pressed={on}
       onClick={() => {
-        savePins(on ? pins.pins.filter(k => k !== itemKey) : [...pins.pins, itemKey])
-        say(on ? 'Unpinned from your home page' : 'Pinned to your home page')
+        if (on) return unpin(itemKey)
+        savePins([...pins.pins, itemKey])
+        say('Pinned to your home page')
       }}
       className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold ${on ? 'bg-night text-white dark:bg-sun dark:text-night' : 'border border-current/25'} ${className}`}
     >

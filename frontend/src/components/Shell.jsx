@@ -44,7 +44,7 @@ const side = ({ isActive }) =>
   `flex min-h-12 items-center gap-3 rounded-2xl px-4 font-medium transition-colors ${isActive ? 'bg-sun text-night font-semibold' : 'text-[#dcd8d1] hover:bg-coal-lift'}`
 
 export default function Shell() {
-  const { user, building, pins, say, signedOut, setDialog, setAsk } = useApp()
+  const { user, building, pins, signedOut, setDialog, setAsk } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const committee = user.role === 'committee'
@@ -56,15 +56,14 @@ export default function Shell() {
     ['/expenses', 'Expenses', ReceiptIcon],
     ['/slips', 'Slips', PrinterIcon],
   ]
-  const logout = async () => {
-    try {
+  const logout = () => setAsk({
+    icon: SignOutIcon, what: 'log out', text: 'You will need a new code to log in again.', action: 'Yes, log out', keep: 'No, stay',
+    run: async () => {
       await api('auth/logout', 'POST')
       navigate('/')
       signedOut()
-    } catch (e) {
-      say(e.message, true)
-    }
-  }
+    },
+  })
   const main = committee ? { label: 'Record money', icon: PlusIcon, go: () => setDialog({ kind: 'payment' }) } : { label: 'Choose pins', icon: PushPinIcon, go: () => navigate('/pins') }
   const MainIcon = main.icon
 
@@ -141,7 +140,7 @@ export default function Shell() {
         </nav>
       </div>
       {committee && <RecordDialog />}
-      {committee && <Confirm />}
+      <Confirm />
       <Toast />
     </div>
   )

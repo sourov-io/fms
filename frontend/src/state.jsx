@@ -1,6 +1,8 @@
+import { PushPinSlashIcon } from '@phosphor-icons/react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { api } from './api'
+import { ITEMS } from './items'
 
 const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
@@ -65,9 +67,17 @@ export function AppProvider({ children }) {
     [pins, say],
   )
 
+  const unpin = useCallback(
+    key => setAsk({
+      icon: PushPinSlashIcon, what: `unpin ${ITEMS[key].name}`, text: 'It will leave your home page. You can pin it again at any time.', action: 'Yes, unpin', done: 'Unpinned from your home page',
+      run: async () => setPins(await api('pins', 'PUT', { pins: pins.pins.filter(k => k !== key) })),
+    }),
+    [pins],
+  )
+
   const value = useMemo(
-    () => ({ session, setSession, user, building: session?.building, failed, load, version, refresh, signedOut, pins, setPins, savePins, toast, setToast, say, month, setMonth, dialog, setDialog, ask, setAsk }),
-    [session, user, failed, load, version, refresh, signedOut, pins, savePins, toast, say, month, dialog, ask],
+    () => ({ session, setSession, user, building: session?.building, failed, load, version, refresh, signedOut, pins, setPins, savePins, unpin, toast, setToast, say, month, setMonth, dialog, setDialog, ask, setAsk }),
+    [session, user, failed, load, version, refresh, signedOut, pins, savePins, unpin, toast, say, month, dialog, ask],
   )
   return <AppContext value={value}>{children}</AppContext>
 }

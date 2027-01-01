@@ -8,8 +8,8 @@ import { Button } from './ui'
 
 const rise = delay => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { type: 'spring', bounce: 0.25, duration: 0.5, delay } })
 
-/* Asks before anything is deleted or cleared. Open it from any page with
-   setAsk({ what, text, action, done, run, icon }), where "what" finishes "Are you sure you want to". */
+/* Asks before deleting, clearing, unpinning or logging out. Open it from any page with
+   setAsk({ what, text, action, run, done, keep, icon }), where "what" finishes "Are you sure you want to". */
 export default function Confirm() {
   const { ask, setAsk, say, refresh } = useApp()
   const { theme } = useTheme()
@@ -29,7 +29,7 @@ export default function Confirm() {
     try {
       await ask.run()
       setAsk(null)
-      say(ask.done)
+      if (ask.done) say(ask.done)
       refresh()
     } catch (e) {
       setError(e.message)
@@ -80,7 +80,7 @@ export default function Confirm() {
                     <motion.p role="alert" animate={{ x: [0, -9, 8, -6, 4, 0] }} transition={{ duration: 0.4 }} className="mt-5 w-full rounded-xl bg-alert-soft px-4 py-3 text-[15px] font-medium text-alert">{error}</motion.p>
                   )}
                   <motion.div {...rise(0.28)} className="mt-7 grid w-full gap-3 sm:grid-cols-2">
-                    <Button look="line" disabled={busy} onClick={close}>No, keep it</Button>
+                    <Button look="line" disabled={busy} onClick={close}>{ask.keep ?? 'No, keep it'}</Button>
                     <Button look="alert" disabled={busy} onClick={run}>{busy ? 'Please wait' : ask.action}</Button>
                   </motion.div>
                 </div>
