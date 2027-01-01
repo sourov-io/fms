@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { api } from '../api'
-import { Button, Card, Confirm, Field, inputClass, PageHead } from '../components/ui'
+import { Button, Card, Field, inputClass, PageHead } from '../components/ui'
 import { money } from '../lib'
 import { useApp } from '../state'
 
 export default function Settings() {
-  const { building, setSession, say, refresh } = useApp()
+  const { building, setSession, say, refresh, setAsk } = useApp()
   const [form, setForm] = useState({ name: building.name, how_to_pay: building.how_to_pay })
   const [charge, setCharge] = useState('')
-  const [ask, setAsk] = useState(null)
   const save = async body => {
     const answer = await api('building', 'PATCH', body)
     setSession(s => ({ ...s, building: answer.building }))
@@ -34,7 +33,7 @@ export default function Settings() {
           <Card className="p-5 sm:p-7">
             <form className="grid gap-4" onSubmit={e => {
               e.preventDefault()
-              setAsk({ title: 'Change every flat?', text: `All ${building.flats} flats will be charged ${money(Number(charge))} on new slips. This replaces any flat with its own amount.`, action: 'Change charge', done: 'Service charge changed', run: async () => { await save({ charge_for_all: charge }); setCharge('') } })
+              setAsk({ what: 'change the charge for every flat', text: `All ${building.flats} flats will be charged ${money(Number(charge))} on new slips. This replaces any flat with its own amount.`, action: 'Yes, change it', done: 'Service charge changed', run: async () => { await save({ charge_for_all: charge }); setCharge('') } })
             }}>
               <h2 className="text-lg font-bold">Service charge for all flats</h2>
               <Field label="Monthly amount in taka" hint="To give one flat a different amount, open that flat and choose Edit flat."><input required inputMode="numeric" value={charge} onChange={e => setCharge(e.target.value.replace(/\D/g, ''))} className={inputClass} /></Field>
@@ -49,7 +48,6 @@ export default function Settings() {
           </Card>
         </div>
       </div>
-      <Confirm ask={ask} onClose={() => setAsk(null)} />
     </>
   )
 }

@@ -1,10 +1,9 @@
 import { PlusIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import Bars from '../components/Bars'
 import EntryList from '../components/EntryList'
 import Folder from '../components/Folder'
-import { Band, Button, Card, Coal, Confirm, Empty, Loading, MonthPicker, PinButton, Problem, RollingMoney } from '../components/ui'
+import { Band, Button, Card, Coal, Empty, Loading, MonthPicker, PinButton, Problem, RollingMoney } from '../components/ui'
 import { CATEGORY_KEYS, ITEMS } from '../items'
 import { money, monthName, monthParam } from '../lib'
 import { useApp, useGet } from '../state'
@@ -16,7 +15,6 @@ export default function Item() {
   const known = CATEGORY_KEYS.includes(key)
   const overview = useGet(known ? `overview${q}` : null)
   const expenses = useGet(known ? `expenses${q}` : null)
-  const [ask, setAsk] = useState(null)
   if (!known) return <Navigate to="/expenses" replace />
   if (overview.error || expenses.error) return <Problem error={overview.error || expenses.error} />
   if (!overview.data || !expenses.data) return <Loading />
@@ -50,10 +48,9 @@ export default function Item() {
             <h2 className="text-lg font-bold">{monthName(o.month)} entries</h2>
             {user.role === 'committee' && <Button small onClick={() => setDialog({ kind: 'expense', category: key })}><PlusIcon weight="bold" />Add</Button>}
           </div>
-          {entries.length ? <EntryList rows={entries} path="expenses" onAsk={setAsk} /> : <Empty>Nothing recorded for {monthName(o.month)}.</Empty>}
+          {entries.length ? <EntryList rows={entries} path="expenses" /> : <Empty>Nothing recorded for {monthName(o.month)}.</Empty>}
         </Card>
       </div>
-      <Confirm ask={ask} onClose={() => setAsk(null)} />
     </>
   )
 }

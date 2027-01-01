@@ -4,8 +4,8 @@ import { dayMonth, money } from '../lib'
 import { useApp } from '../state'
 
 /* Expenses or other income. The committee can delete a mistake. */
-export default function EntryList({ rows, path, onAsk }) {
-  const { user } = useApp()
+export default function EntryList({ rows, path }) {
+  const { user, setAsk } = useApp()
   return (
     <ul>
       {rows.map(e => (
@@ -14,7 +14,7 @@ export default function EntryList({ rows, path, onAsk }) {
           <b className="ml-auto font-semibold">{money(e.amount)}</b>
           {user.role === 'committee' && (
             <button type="button" aria-label={`Delete ${e.title}`} className="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-current/10"
-              onClick={() => onAsk({ title: `Delete ${e.title}?`, text: `${money(e.amount)} on ${dayMonth(e.date)} will be removed from the accounts for everyone.`, action: 'Delete', done: 'Deleted', run: () => api(`${path}/${e.id}`, 'DELETE') })}>
+              onClick={() => setAsk({ icon: TrashIcon, what: `delete “${e.title}”`, text: `${money(e.amount)} on ${dayMonth(e.date)} will be removed from the accounts for everyone.`, action: 'Yes, delete', done: 'Deleted', run: () => api(`${path}/${e.id}`, 'DELETE') })}>
               <TrashIcon size={18} weight="bold" />
             </button>
           )}

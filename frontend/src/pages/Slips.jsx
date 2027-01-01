@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon, PrinterIcon } from '@phosphor-icons/react'
+import { BroomIcon, CaretLeftIcon, CaretRightIcon, PrinterIcon } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { api, isPreview } from '../api'
@@ -7,7 +7,7 @@ import { money, monthName, monthParam, monthYear } from '../lib'
 import { useApp, useGet } from '../state'
 
 export default function Slips() {
-  const { user, building, session, say, refresh } = useApp()
+  const { user, building, session, say, refresh, setAsk } = useApp()
   const [month, setMonth] = useState(`${session.today.slice(0, 7)}-01`)
   const { data, error } = useGet(`slips?month=${monthParam(month)}`)
   const [off, setOff] = useState(() => new Set())
@@ -32,6 +32,8 @@ export default function Slips() {
     } catch (e) { say(e.message, true) }
     setBusy(false)
   }
+  const choose = flats => { setOff(new Set(flats)); setPage(0) }
+  const clearAll = () => setAsk({ icon: BroomIcon, what: 'clear all selected slips', text: 'Every slip will be unticked, so none will print. The slips themselves are not deleted.', action: 'Yes, clear all', done: 'Selection cleared', run: () => choose(data.slips.map(s => s.flat)) })
   const paper = slips => <div className="paper"><div className="paper-inner">{slips.map(s => <Slip key={s.no} slip={s} month={data.month} building={building} />)}</div></div>
 
   return (
@@ -54,7 +56,7 @@ export default function Slips() {
               <Card className="p-4 sm:p-5">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-bold">{chosen.length} selected</h2>
-                  <Button small look="line" onClick={() => { setOff(off.size ? new Set() : new Set(data.slips.map(s => s.flat))); setPage(0) }}>{off.size ? 'Select all' : 'Clear all'}</Button>
+                  <Button small look="line" onClick={() => (off.size ? choose([]) : clearAll())}>{off.size ? 'Select all' : 'Clear all'}</Button>
                 </div>
                 <ul className="max-h-[40rem] overflow-y-auto">
                   {data.slips.map(s => (

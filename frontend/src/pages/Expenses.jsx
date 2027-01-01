@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import EntryList from '../components/EntryList'
-import { Button, Card, Coal, Confirm, Empty, Figures, IconTile, Loading, MonthPicker, PageHead, PinButton, Problem, Ring, Tabs } from '../components/ui'
+import { Button, Card, Coal, Empty, Figures, IconTile, Loading, MonthPicker, PageHead, PinButton, Problem, Ring, Tabs } from '../components/ui'
 import { ITEMS } from '../items'
 import { money, monthName, monthParam } from '../lib'
 import { useApp, useGet } from '../state'
@@ -16,7 +16,6 @@ export default function Expenses() {
   const income = useGet(`other-income${q}`)
   const [tab, setTab] = useState('expenses')
   const [open, setOpen] = useState('maintenance')
-  const [ask, setAsk] = useState(null)
   const error = overview.error || expenses.error || income.error
   if (error) return <Problem error={error} />
   if (!overview.data || !expenses.data || !income.data) return <Loading />
@@ -57,7 +56,7 @@ export default function Expenses() {
                   {on && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
                       <div className="px-4 pb-3 sm:pl-[4.75rem]">
-                        {rows.length ? <EntryList rows={rows} path="expenses" onAsk={setAsk} /> : <p className="py-2">Nothing recorded for {monthName(o.month)}.</p>}
+                        {rows.length ? <EntryList rows={rows} path="expenses" /> : <p className="py-2">Nothing recorded for {monthName(o.month)}.</p>}
                         <Link to={`/items/${c.key}`} className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">See the last 6 months</Link>
                       </div>
                     </motion.div>
@@ -70,10 +69,9 @@ export default function Expenses() {
       ) : (
         <Card className="p-4 sm:p-6">
           <p className="flex justify-between gap-4 border-b border-line pb-3"><span>Service charges received in {monthName(o.month)}</span><b className="font-semibold">{money(o.service_income)}</b></p>
-          {income.data.entries.length ? <EntryList rows={income.data.entries} path="other-income" onAsk={setAsk} /> : <Empty>No other income recorded for {monthName(o.month)}.</Empty>}
+          {income.data.entries.length ? <EntryList rows={income.data.entries} path="other-income" /> : <Empty>No other income recorded for {monthName(o.month)}.</Empty>}
         </Card>
       )}
-      <Confirm ask={ask} onClose={() => setAsk(null)} />
     </>
   )
 }

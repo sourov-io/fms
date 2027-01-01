@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { api } from '../api'
 import { ITEMS } from '../items'
 import { useApp, useTheme } from '../state'
+import Confirm from './Confirm'
 import RecordDialog from './RecordDialog'
 
 export function ThemeToggle({ className = '' }) {
@@ -43,11 +44,11 @@ const side = ({ isActive }) =>
   `flex min-h-12 items-center gap-3 rounded-2xl px-4 font-medium transition-colors ${isActive ? 'bg-sun text-night font-semibold' : 'text-[#dcd8d1] hover:bg-coal-lift'}`
 
 export default function Shell() {
-  const { user, building, pins, say, signedOut, setDialog } = useApp()
+  const { user, building, pins, say, signedOut, setDialog, setAsk } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const committee = user.role === 'committee'
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { window.scrollTo(0, 0); setAsk(null) }, [pathname, setAsk])
 
   const links = [
     ['/', 'Home', HouseIcon],
@@ -140,6 +141,7 @@ export default function Shell() {
         </nav>
       </div>
       {committee && <RecordDialog />}
+      {committee && <Confirm />}
       <Toast />
     </div>
   )

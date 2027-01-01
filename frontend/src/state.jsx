@@ -13,6 +13,7 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null)
   const [month, setMonth] = useState(null)
   const [dialog, setDialog] = useState(null)
+  const [ask, setAsk] = useState(null)
 
   const say = useCallback((text, bad = false) => setToast({ text, bad, id: Date.now() }), [])
   const refresh = useCallback(() => setVersion(v => v + 1), [])
@@ -21,6 +22,7 @@ export function AppProvider({ children }) {
     setPins({ pins: [], available: [] })
     setMonth(null)
     setDialog(null)
+    setAsk(null)
   }, [])
 
   // A sleeping server takes about a minute to wake, so keep trying for two.
@@ -64,8 +66,8 @@ export function AppProvider({ children }) {
   )
 
   const value = useMemo(
-    () => ({ session, setSession, user, building: session?.building, failed, load, version, refresh, signedOut, pins, setPins, savePins, toast, setToast, say, month, setMonth, dialog, setDialog }),
-    [session, user, failed, load, version, refresh, signedOut, pins, savePins, toast, say, month, dialog],
+    () => ({ session, setSession, user, building: session?.building, failed, load, version, refresh, signedOut, pins, setPins, savePins, toast, setToast, say, month, setMonth, dialog, setDialog, ask, setAsk }),
+    [session, user, failed, load, version, refresh, signedOut, pins, savePins, toast, say, month, dialog, ask],
   )
   return <AppContext value={value}>{children}</AppContext>
 }

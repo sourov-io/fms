@@ -1,20 +1,19 @@
-import { BankIcon, MoneyIcon } from '@phosphor-icons/react'
+import { BankIcon, MoneyIcon, PhoneXIcon } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api'
 import Folder from '../components/Folder'
-import { Band, Button, Card, Coal, Confirm, Dialog, Empty, Field, IconTile, inputClass, Loading, PinButton, Problem, RollingMoney, Tag } from '../components/ui'
+import { Band, Button, Card, Coal, Dialog, Empty, Field, IconTile, inputClass, Loading, PinButton, Problem, RollingMoney, Tag } from '../components/ui'
 import { dayMonth, methodName, money, monthShort, monthYear, ordinal, phoneText } from '../lib'
 import { useApp, useGet } from '../state'
 
 export default function Flat({ own }) {
-  const { user, building, session, setDialog } = useApp()
+  const { user, building, session, setDialog, setAsk } = useApp()
   const params = useParams()
   const number = own ? user.flat : params.number
   const { data: flat, error } = useGet(`flats/${number}`)
   const [year, setYear] = useState(null)
-  const [ask, setAsk] = useState(null)
   const [editing, setEditing] = useState(false)
   if (error) return <Problem error={error} />
   if (!flat) return <Loading />
@@ -82,7 +81,7 @@ export default function Flat({ own }) {
                 <b className="ml-auto font-semibold">{money(p.amount)}</b>
                 {committee && !own && (
                   <button type="button" className="min-h-11 rounded-xl px-2 text-sm font-medium text-alert underline underline-offset-4" aria-label={`Cancel the payment for ${monthYear(p.for_month)}`}
-                    onClick={() => setAsk({ title: 'Cancel this payment?', text: `${money(p.amount)} for ${monthYear(p.for_month)} will be owed again by flat ${flat.number}.`, action: 'Cancel payment', done: 'Payment cancelled', run: () => api(`payments/${p.id}`, 'DELETE') })}>
+                    onClick={() => setAsk({ what: 'cancel this payment', text: `${money(p.amount)} for ${monthYear(p.for_month)} will be owed again by flat ${flat.number}.`, action: 'Yes, cancel it', done: 'Payment cancelled', run: () => api(`payments/${p.id}`, 'DELETE') })}>
                     Cancel
                   </button>
                 )}
@@ -91,22 +90,26 @@ export default function Flat({ own }) {
           </ul>
         </Card>
       </div>
-      <Confirm ask={ask} onClose={() => setAsk(null)} />
       <Dialog open={editing} onClose={() => setEditing(false)} title={`Edit flat ${flat.number}`}><EditFlat flat={flat} onDone={() => setEditing(false)} /></Dialog>
     </>
   )
 }
 
 function EditFlat({ flat, onDone }) {
-  const { say, refresh } = useApp()
+  const { say, refresh, setAsk } = useApp()
   const [form, setForm] = useState({ owner_name: flat.owner_name, phone: flat.phone && phoneText(flat.phone), monthly_charge: String(flat.monthly_charge) })
   const [error, setError] = useState('')
   const set = key => e => setForm({ ...form, [key]: e.target.value })
   return (
     <form className="grid gap-4" onSubmit={async e => {
       e.preventDefault()
+      const save = () => api(`flats/${flat.number}`, 'PATCH', form)
+      if (flat.phone && !form.phone.trim()) {
+        setAsk({ icon: PhoneXIcon, what: "remove the owner's number", text: `${phoneText(flat.phone)} will no longer be able to log in for flat ${flat.number}.`, action: 'Yes, remove it', done: 'Flat saved', run: async () => { await save(); onDone() } })
+        return
+      }
       try {
-        await api(`flats/${flat.number}`, 'PATCH', form)
+        await save()
         say('Flat saved')
         refresh()
         onDone()

@@ -137,33 +137,6 @@ export function Dialog({ open, onClose, title, children }) {
   )
 }
 
-export function Confirm({ ask, onClose }) {
-  const { say, refresh } = useApp()
-  return (
-    <Dialog open={!!ask} onClose={onClose} title={ask?.title ?? ''}>
-      <p className="mb-6 text-soft">{ask?.text}</p>
-      <div className="grid grid-cols-2 gap-3">
-        <Button look="line" onClick={onClose}>Keep it</Button>
-        <Button
-          look="alert"
-          onClick={async () => {
-            onClose()
-            try {
-              await ask.run()
-              say(ask.done)
-              refresh()
-            } catch (e) {
-              say(e.message, true)
-            }
-          }}
-        >
-          {ask?.action}
-        </Button>
-      </div>
-    </Dialog>
-  )
-}
-
 export function PinButton({ itemKey, className = '' }) {
   const { pins, savePins, say } = useApp()
   if (!pins.available.includes(itemKey)) return null
